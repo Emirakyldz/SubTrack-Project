@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SubTrack</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f3f4f6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px;
+        }
+
+        .card {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #111827;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            font-size: 14px;
+            margin-bottom: 6px;
+            color: #374151;
+        }
+
+        .required {
+            color: #ef4444;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+
+        .row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .row>div {
+            flex: 1;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        button {
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            font-size: 14px;
+        }
+
+        .btn-cancel {
+            background-color: #f3f4f6;
+            color: #374151;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-save {
+            background-color: #2563eb;
+            color: white;
+        }
+
+        .alert {
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .alert-success {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        .alert-error {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 14px;
+        }
+
+        th {
+            background-color: #f9fafb;
+            color: #4b5563;
+        }
+    </style>
+</head>
+
+<body>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="alert {% if category == 'success' %}alert-success{% else %}alert-error{% endif %}">
+        {{ message }}
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <div class="card">
+        <h2>Add New Subscription</h2>
+        <hr style="border: 0; border-top: 1px solid #e5e7eb; margin-bottom: 20px;">
+
+        <form method="POST" action="/">
+            <label>Provider Name <span class="required">*</span></label>
+            <input type="text" name="provider" placeholder="e.g., Netflix, Spotify">
+
+            <div class="row">
+                <div>
+                    <label>Price <span class="required">*</span></label>
+                    <input type="number" step="0.01" name="price" placeholder="0.00">
+                </div>
+                <div>
+                    <label>Currency</label>
+                    <select name="currency">
+                        <option value="USD">USD ($)</option>
+                        <option value="EUR">EUR (€)</option>
+                        <option value="TRY">TRY (₺)</option>
+                    </select>
+                </div>
+            </div>
+            <label style="margin-top: 15px;">Billing Cycle</label>
+            <div style="margin-bottom: 20px;">
+                <input type="radio" id="monthly" name="cycle" value="Monthly" checked>
+                <label for="monthly" style="display:inline; font-weight:normal; margin-right: 15px;">Monthly</label>
+
+                <input type="radio" id="yearly" name="cycle" value="Yearly">
+                <label for="yearly" style="display:inline; font-weight:normal;">Yearly</label>
+            </div>
+            <label>Category</label>
+            <select name="category">
+                <option value="Entertainment">Entertainment</option>
+                <option value="Work">Work & Productivity</option>
+            </select>
+
+            <label>Next Renewal Date</label>
+            <input type="date" name="date">
+
+            <div class="buttons">
+                <a href="/" class="btn-cancel" style="padding: 10px 16px;">Cancel</a>
+                <button type="submit" class="btn-save">Save Subscription</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Active Subscriptions</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Provider</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sub in subscriptions %}
+                <tr>
+                    <td><strong>{{ sub.provider }}</strong></td>
+                    <td>{{ sub.category }}</td>
+                    <td>{{ sub.price }} {{ sub.currency }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="3" style="text-align: center; color: #6b7280;">No subscriptions added yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</body>
+
+</html>
